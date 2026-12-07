@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10172a">
+  <title>Career Compass AI | Find Your Future</title>
+  <style>
+    :root {
+      --navy: #10172a;
+      --panel: rgba(25, 35, 60, .82);
+      --muted: #aab4ca;
+      --white: #f7f8ff;
+      --cyan: #66e5e3;
+      --violet: #a78bfa;
+      --pink: #ff8fc7;
+      --gold: #ffd166;
+      --line: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(86, 74, 190, .30), transparent 36%),
+        radial-gradient(ellipse at 90% 30%, rgba(46, 187, 190, .16), transparent 34%),
+        linear-gradient(145deg, #0d1324, #141c34 55%, #10172a);
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .stars, .stars::before, .stars::after {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      background-image:
+        radial-gradient(2px 2px at 15% 23%, #ffffffaa 50%, transparent 60%),
+        radial-gradient(1px 1px at 76% 18%, #ffffff88 50%, transparent 60%),
+        radial-gradient(2px 2px at 54% 73%, #ffffff99 50%, transparent 60%),
+        radial-gradient(1px 1px at 89% 79%, #ffffffaa 50%, transparent 60%);
+      background-size: 360px 300px;
+      opacity: .48;
+    }
+    .stars::before { transform: translate(120px, 90px); opacity: .35; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px clamp(18px, 5vw, 72px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(13, 19, 36, .78);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 38px; height: 38px;
+      border-radius: 13px; background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #10172a; font-size: 21px;
+    }
+    .brand span:last-child { color: var(--cyan); }
+    .nav { display: flex; align-items: center; gap: 8px; }
+    .nav button {
+      border: 0; color: var(--muted); background: transparent;
+      padding: 10px 13px; border-radius: 12px; font-weight: 650;
+      transition: .2s ease;
+    }
+    .nav button:hover, .nav button.active { color: var(--white); background: rgba(255,255,255,.09); }
+    .nav button.active { box-shadow: inset 0 -2px var(--cyan); }
+
+    main { min-height: calc(100vh - 70px); }
+    .page { display: none; min-height: calc(100vh - 70px); padding: 68px clamp(20px, 7vw, 100px) 90px; }
+    .page.active { display: block; animation: appear .5s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .container { max-width: 1140px; margin: auto; }
+    .eyebrow {
+      display: inline-flex; gap: 8px; align-items: center; color: var(--cyan);
+      border: 1px solid rgba(102,229,227,.25); background: rgba(102,229,227,.08);
+      padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 750;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(42px, 7vw, 78px); line-height: 1.02; letter-spacing: -.055em; margin: 24px 0; }
+    h2 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -.04em; margin-bottom: 12px; }
+    h3 { letter-spacing: -.02em; }
+    .gradient-text {
+      background: linear-gradient(90deg, var(--cyan), #b8adff 52%, var(--pink));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { max-width: 640px; color: var(--muted); font-size: clamp(16px, 2vw, 19px); line-height: 1.75; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+      padding: 13px 19px; border: 1px solid transparent; border-radius: 14px;
+      color: #10172a; background: linear-gradient(110deg, var(--cyan), #9cf0d7);
+      font-weight: 800; transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(102,229,227,.20); }
+    .btn.secondary { color: var(--white); background: rgba(255,255,255,.07); border-color: var(--line); }
+    .btn.secondary:hover { background: rgba(255,255,255,.12); }
+    .home-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; min-height: 68vh; }
+    .hero-art { min-height: 390px; display: grid; place-items: center; position: relative; }
+    .orb {
+      width: min(340px, 78vw); aspect-ratio: 1; display: grid; place-items: center;
+      border-radius: 50%; font-size: clamp(130px, 22vw, 210px);
+      background: radial-gradient(circle at 34% 28%, rgba(102,229,227,.25), rgba(167,139,250,.10) 48%, transparent 70%);
+      border: 1px solid rgba(255,255,255,.09);
+      box-shadow: 0 0 100px rgba(102,229,227,.1), inset 0 0 80px rgba(167,139,250,.12);
+      animation: float 4s ease-in-out infinite;
+    }
+    .orbit { position: absolute; width: 390px; max-width: 95%; aspect-ratio: 1; border: 1px dashed rgba(102,229,227,.28); border-radius: 50%; animation: spin 24s linear infinite; }
+    .orbit::before { content: "✦"; position: absolute; left: 6%; top: 24%; color: var(--gold); font-size: 22px; }
+    .orbit::after { content: "✧"; position: absolute; right: 7%; bottom: 20%; color: var(--pink); font-size: 26px; }
+    @keyframes float { 50% { transform: translateY(-12px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 36px; }
+    .stat strong { display: block; font-size: 21px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .robot-toast {
+      position: fixed; z-index: 30; right: 22px; bottom: 22px;
+      display: flex; align-items: flex-end; gap: 10px; max-width: 310px;
+      transform: translateX(130%); transition: transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .robot-toast.show { transform: translateX(0); }
+    .robot-face {
+      display: grid; place-items: center; flex: 0 0 64px; height: 64px; border-radius: 22px;
+      font-size: 35px; background: linear-gradient(145deg, #9cf0e4, #bba8ff);
+      box-shadow: 0 12px 35px #0006; animation: float 2.8s ease-in-out infinite;
+    }
+    .robot-speech {
+      position: relative; padding: 13px 15px; border-radius: 16px 16px 3px 16px;
+      color: #eff5ff; background: #222d49; border: 1px solid var(--line);
+      box-shadow: 0 12px 35px #0005; line-height: 1.45; font-size: 14px;
+    }
+
+    .section-heading { margin-bottom: 32px; }
+    .section-heading .lead { margin-bottom: 0; }
+    .career-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: start; }
+    .glass-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.18); backdrop-filter: blur(14px);
+    }
+    .chat-card { overflow: hidden; }
+    .chat-top { padding: 20px 22px; border-bottom: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+    .online { color: #83f0bd; font-size: 12px; }
+    .online::before { content: ""; display: inline-block; width: 7px; height: 7px; background: currentColor; border-radius: 50%; margin-right: 7px; }
+    .chat-messages { min-height: 220px; max-height: 380px; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+    .message { max-width: 90%; padding: 12px 14px; border-radius: 15px; line-height: 1.55; font-size: 14px; white-space: pre-line; }
+    .message.bot { align-self: flex-start; background: rgba(255,255,255,.08); color: #e7ebf7; border-bottom-left-radius: 4px; }
+    .message.user { align-self: flex-end; background: rgba(102,229,227,.17); border: 1px solid rgba(102,229,227,.17); border-bottom-right-radius: 4px; }
+    .chat-form { display: flex; gap: 10px; padding: 15px; border-top: 1px solid var(--line); }
+    .chat-form input, .search-input {
+      width: 100%; color: var(--white); background: rgba(255,255,255,.06);
+      border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; outline: none;
+    }
+    .chat-form input:focus, .search-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(102,229,227,.1); }
+    .send {
+      flex: 0 0 48px; border: 0; border-radius: 13px; background: var(--cyan); color: var(--navy);
+      font-size: 20px; font-weight: 900;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      border: 1px solid var(--line); color: #d7dced; background: rgba(255,255,255,.04);
+      padding: 8px 11px; border-radius: 999px; font-size: 12px;
+    }
+    .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+    .finder-card { padding: 22px; }
+    .finder-card h3 { margin-bottom: 7px; }
+    .finder-card > p { color: var(--muted); line-height: 1.6; font-size: 14px; }
+    .interest-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 18px 0; }
+    .interest {
+      text-align: left; color: #dfe5f4; background: rgba(255,255,255,.04);
+      border: 1px solid var(--line); border-radius: 12px; padding: 11px;
+    }
+    .interest.selected { border-color: var(--cyan); background: rgba(102,229,227,.12); color: var(--cyan); }
+    .recommendations { display: grid; gap: 12px; margin-top: 22px; }
+    .career-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.035); }
+    .career-card h3 { margin: 0 0 7px; font-size: 16px; }
+    .career-card p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0; }
+    .career-tag { display: inline-block; color: var(--cyan); font-size: 11px; font-weight: 750; margin-top: 10px; }
+
+    .founders-intro { text-align: center; margin: 0 auto 34px; }
+    .founders-intro .lead { margin-left: auto; margin-right: auto; }
+    .founders-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .founder-card { padding: 20px 14px; text-align: center; transition: transform .25s ease, border-color .25s ease; }
+    .founder-card:hover { transform: translateY(-6px); border-color: rgba(102,229,227,.5); }
+    .avatar {
+      display: grid; place-items: center; width: 100px; height: 100px; margin: 0 auto 15px;
+      border-radius: 50%; font-size: 31px; font-weight: 850; color: #10172a;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+      border: 4px solid rgba(255,255,255,.14);
+    }
+    .founder-card h3 { font-size: 15px; margin-bottom: 6px; }
+    .founder-card p { color: var(--muted); font-size: 12px; margin: 0; }
+    .photo-note { color: var(--muted); text-align: center; margin-top: 18px; font-size: 13px; }
+
+    .sky {
+      height: min(56vh, 500px); min-height: 330px; margin-top: 24px; position: relative; overflow: hidden;
+      border-radius: 26px; border: 1px solid rgba(255,255,255,.1);
+      background: linear-gradient(180deg, #182544, #33456a 64%, #556783);
+    }
+    .sky::before {
+      content: ""; position: absolute; width: 180px; height: 180px; right: 12%; top: 13%;
+      border-radius: 50%; background: radial-gradient(circle, rgba(255,239,190,.7), rgba(255,239,190,.08) 68%, transparent 70%);
+    }
+    .horizon { position: absolute; bottom: 0; height: 22%; width: 100%; background: linear-gradient(180deg, transparent, rgba(11,18,33,.52)); }
+    .thank-you {
+      position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.8);
+      width: 100%; text-align: center; opacity: 0; color: rgba(255,255,255,.9);
+      font-size: clamp(42px, 9vw, 105px); line-height: .95; letter-spacing: .08em; font-weight: 950;
+      text-shadow: 0 0 7px white, 0 0 18px rgba(255,255,255,.8), 0 0 40px rgba(255,255,255,.5);
+      filter: blur(8px);
+    }
+    .sky.play .thank-you { animation: smoke-write 2.4s 1.1s ease-out forwards; }
+    @keyframes smoke-write {
+      0% { opacity: 0; filter: blur(14px); transform: translate(-50%,-50%) scale(.75); }
+      35% { opacity: .45; }
+      100% { opacity: .92; filter: blur(1px); transform: translate(-50%,-50%) scale(1); }
+    }
+    .plane {
+      position: absolute; top: 27%; left: -100px; z-index: 2; font-size: 48px;
+      opacity: 0; transform: rotate(5deg);
+    }
+    .sky.play .plane { animation: fly 5s .2s ease-in-out forwards; }
+    @keyframes fly {
+      0% { left: -90px; top: 26%; opacity: 0; }
+      8% { opacity: 1; }
+      55% { top: 24%; }
+      100% { left: calc(100% + 35px); top: 17%; opacity: 0; }
+    }
+    .smoke-line {
+      position: absolute; left: 4%; top: 29%; width: 0; height: 3px; z-index: 1;
+      border-radius: 50%; background: rgba(255,255,255,.8); filter: blur(2px);
+    }
+    .sky.play .smoke-line { animation: smoke-line 4.4s .5s ease-out forwards; }
+    @keyframes smoke-line { to { width: 87%; box-shadow: 0 0 16px rgba(255,255,255,.65); } }
+    .thank-caption { color: var(--muted); text-align: center; margin-top: 20px; }
+
+    footer { padding: 22px; text-align: center; color: #8490a8; font-size: 12px; border-top: 1px solid rgba(255,255,255,.06); }
+
+    @media (max-width: 850px) {
+      .home-grid, .career-layout { grid-template-columns: 1fr; }
+      .home-grid { gap: 5px; }
+      .hero-art { min-height: 280px; }
+      .orb { width: 260px; }
+      .founders-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .topbar { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 16px; }
+      .nav { width: 100%; justify-content: space-between; gap: 0; }
+      .nav button { padding: 9px 8px; font-size: 12px; }
+      .page { padding: 42px 18px 65px; }
+      .founders-grid { grid-template-columns: repeat(2, 1fr); }
+      .avatar { width: 78px; height: 78px; }
+      .robot-toast { right: 12px; bottom: 12px; max-width: 270px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" data-page="home" aria-label="Career Compass AI home">
+      <span class="brand-mark">✦</span>
+      <span>Career Compass <span>AI</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-page="home">Home</button>
+      <button data-page="careers">Career AI</button>
+      <button data-page="founders">Founders</button>
+      <button data-page="thanks">Thank You</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page active" id="home">
+      <div class="container home-grid">
+        <div>
+          <span class="eyebrow">✨ Your future, explored</span>
+          <h1>Big dreams.<br><span class="gradient-text">Clear direction.</span></h1>
+          <p class="lead">Choosing a career can feel like a big question. Start with what you enjoy, explore exciting paths, and take your next step with confidence.</p>
+          <div class="button-row">
+            <button class="btn" data-page="careers">Meet your career guide <span>→</span></button>
+            <button class="btn secondary" data-page="founders">Meet the founders</button>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><strong>Explore</strong><span>interests &amp; strengths</span></div>
+            <div class="stat"><strong>Discover</strong><span>career possibilities</span></div>
+            <div class="stat"><strong>Plan</strong><span>your next steps</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="A friendly robot illustration">
+          <div class="orbit"></div><div class="orb" aria-hidden="true">🤖</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="careers">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">🤖 Your career guide</span>
+          <h2>Let’s find a path that feels <span class="gradient-text">like you.</span></h2>
+          <p class="lead">Tell the guide what you enjoy or what you’re curious about. You can also pick interests below to get some career ideas.</p>
+        </div>
+        <div class="career-layout">
+          <div>
+            <div class="glass-card chat-card">
+              <div class="chat-top"><strong>Career Compass Chat</strong><span class="online">Ready to help</span></div>
+              <div class="chat-messages" id="messages" aria-live="polite">
+                <div class="message bot">Hi! I’m your career guide 🤖 What subjects or activities do you enjoy? For example: science, helping people, art, computers, or business.</div>
+              </div>
+              <form class="chat-form" id="chatForm">
+                <input id="chatInput" autocomplete="off" placeholder="Ask about a career..." aria-label="Type your career question">
+                <button class="send" type="submit" aria-label="Send message">➤</button>
+              </form>
+            </div>
+            <div class="chips" aria-label="Suggested questions">
+              <button class="chip" data-prompt="I like science and experiments">I like science</button>
+              <button class="chip" data-prompt="I enjoy helping people">I like helping people</button>
+              <button class="chip" data-prompt="I like computers and technology">I like technology</button>
+              <button class="chip" data-prompt="I enjoy art and designing">I like art &amp; design</button>
+            </div>
+          </div>
+
+          <aside class="glass-card finder-card">
+            <h3>🧠 Quick interest finder</h3>
+            <p>Choose the things you enjoy. Your picks will help create a few ideas to explore.</p>
+            <div class="interest-list">
+              <button class="interest" data-interest="science">🔬 Science</button>
+              <button class="interest" data-interest="technology">💻 Technology</button>
+              <button class="interest" data-interest="people">💛 Helping people</button>
+              <button class="interest" data-interest="creative">🎨 Creativity</button>
+              <button class="interest" data-interest="business">📈 Business</button>
+              <button class="interest" data-interest="nature">🌿 Nature</button>
+            </div>
+            <button class="btn" id="findCareers">Find my ideas ✨</button>
+            <div class="recommendations" id="recommendations" aria-live="polite"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="founders">
+      <div class="container">
+        <div class="founders-intro">
+          <span class="eyebrow">🚁 The team behind the idea</span>
+          <h2>Meet our <span class="gradient-text">founders</span></h2>
+          <p class="lead">Friends with one shared mission: helping students feel more confident about the future.</p>
+        </div>
+        <div class="founders-grid">
+          <article class="glass-card founder-card"><div class="avatar" aria-label="Photo placeholder">PS</div><h3>Prachal Singh Chouhan</h3><p>Founder</p></article>
+          <article class="glass-card founder-card"><div class="avatar" aria-label="Photo placeholder">PP</div><h3>Parth Pandey</h3><p>Co-founder</p></article>
+          <article class="glass-card founder-card"><div
